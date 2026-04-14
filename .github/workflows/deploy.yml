@@ -1,0 +1,46 @@
+name: Build and Push Backend to ECR
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REGISTRY: 032155982558.dkr.ecr.us-east-1.amazonaws.com
+
+jobs:
+  build-backend:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push backend
+        env:
+          ECR_REGISTRY: ${{ env.ECR_REGISTRY }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $ECR_REGISTRY/ticketnest-backend:$IMAGE_TAG .
+          docker push $ECR_REGISTRY/ticketnest-backend:$IMAGE_TAG
+          docker tag $ECR_REGISTRY/ticketnest-backend:$IMAGE_TAG $ECR_REGISTRY/ticketnest-backend:latest
+          docker push $ECR_REGISTRY/ticketnest-backend:latest
+
+      - name: Trigger frontend deployment
+        run: |
+          curl -s -X POST \
+            -H "Accept: application/vnd.github.v3+json" \
+            -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
+            https://api.github.com/repos/Magret1730/ticketnest/dispatches \
+            -d '{"event_type":"backend-updated"}'
