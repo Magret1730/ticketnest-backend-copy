@@ -125,7 +125,7 @@ public class JwtSecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:5174", "http://localhost:80", "http://localhost", "http://127.0.0.1:5173", "http://127.0.0.1:5174", "http://127.0.0.1:80", "http://127.0.0.1"));
+        configuration.setAllowedOrigins(List.of("http://localhost:5173", "http://localhost:5174", "http://localhost:80", "http://localhost", "http://127.0.0.1:5173", "http://127.0.0.1:5174", "http://127.0.0.1:80", "http://127.0.0.1", "https://ticketnest.duckdns.org"));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(Arrays.asList("*"));
         configuration.setAllowCredentials(true);
