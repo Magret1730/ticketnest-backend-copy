@@ -16,15 +16,13 @@ spring:
 
 server:
   port: 8080
+  error:
+    include-message: always
+    include-binding-errors: always
 
 jwt:
-  secret: ${JWT_SECRET:}
+  secret: ${JWT_SECRET:test-secret-key-for-development-only-32chars}
 
 springdoc:
   swagger-ui:
     path: /swagger
-
-server:
-  error:
-    include-message: always
-    include-binding-errors: always
