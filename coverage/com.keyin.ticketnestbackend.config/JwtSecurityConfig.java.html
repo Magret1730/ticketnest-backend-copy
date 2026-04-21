@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>JwtSecurityConfig.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticketnest-backend</a> &gt; <a href="index.source.html" class="el_package">com.keyin.ticketnestbackend.config</a> &gt; <span class="el_source">JwtSecurityConfig.java</span></div><h1>JwtSecurityConfig.java</h1><pre class="source lang-java linenums">package com.keyin.ticketnestbackend.config;
+
+import com.keyin.ticketnestbackend.security.CustomUserDetailsService;
+import com.keyin.ticketnestbackend.security.JwtAuthFilter;
+import com.keyin.ticketnestbackend.security.JwtUtil;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.ProviderManager;
+import org.springframework.http.HttpMethod;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Configuration class for setting up JWT-based security in the application.
+ * It defines the security filter chain, password encoder, authentication manager,
+ * and CORS configuration.
+ * The class is annotated with @Configuration to indicate that it provides
+ * Spring beans, and @EnableMethodSecurity to enable method-level security annotations.
+ */
+@Configuration
+@EnableMethodSecurity
+public class JwtSecurityConfig {
+    /**
+     * Utility class for handling JWT operations such as token generation and validation.
+     */
+    private final JwtUtil jwtUtil;
+
+    /**
+     * Custom user details service that loads user-specific data during authentication.
+     */
+    private final CustomUserDetailsService uds;
+
+    /**
+     * Constructs a JwtSecurityConfig with the required dependencies.
+     * @param jwtUtil utility for JWT operations
+     * @param uds custom user details service for loading user data during authentication
+     */
+<span class="fc" id="L50">    public JwtSecurityConfig(JwtUtil jwtUtil, CustomUserDetailsService uds) {</span>
+<span class="fc" id="L51">        this.jwtUtil = jwtUtil;</span>
+<span class="fc" id="L52">        this.uds = uds;</span>
+<span class="fc" id="L53">    }</span>
+
+    /**
+     * Defines the security filter chain for the application,
+     * configuring HTTP security settings,
+     * including CSRF protection, CORS configuration,
+     * request authorization rules, and JWT authentication filter.
+     * @param http the HttpSecurity object used to configure security settings
+     * @return the configured SecurityFilterChain
+     * @throws Exception if an error occurs while configuring the security filter chain
+     */
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+<span class="fc" id="L66">        JwtAuthFilter jwtAuthFilter = new JwtAuthFilter(jwtUtil, uds);</span>
+
+<span class="fc" id="L68">        http</span>
+<span class="fc" id="L69">            .csrf(csrf -&gt; csrf.disable())</span>
+<span class="fc" id="L70">            .cors(cors -&gt; cors.configurationSource(corsConfigurationSource()))</span>
+<span class="fc" id="L71">            .authorizeHttpRequests(auth -&gt; auth</span>
+<span class="fc" id="L72">                    .requestMatchers(HttpMethod.OPTIONS, &quot;/**&quot;).permitAll()</span>
+<span class="fc" id="L73">                    .requestMatchers(</span>
+                            &quot;/error&quot;,
+                            &quot;/favicon.ico&quot;,
+                            &quot;/actuator/health&quot;,
+                            &quot;/v3/api-docs&quot;,
+                            &quot;/api/auth/**&quot;,
+                            &quot;/api/auth&quot;,
+                            &quot;/api/bookings/**&quot;,
+                            &quot;/api/bookings&quot;,
+                            &quot;/api/events/**&quot;,
+                            &quot;/api/events&quot;,
+                            &quot;/api/payments/**&quot;,
+                            &quot;/api/payments&quot;,
+                            &quot;/api/users/**&quot;,
+                            &quot;/api/users&quot;
+<span class="fc" id="L88">                    ).permitAll()</span>
+<span class="fc" id="L89">                    .anyRequest().authenticated()</span>
+            )
+<span class="fc" id="L91">            .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);</span>
+
+<span class="fc" id="L93">        return http.build();</span>
+    }
+
+    /**
+     * Defines a bean for password encoding using BCryptPasswordEncoder.
+     * @return a PasswordEncoder instance that uses BCrypt hashing algorithm
+     */
+    @Bean
+    public PasswordEncoder passwordEncoder() {
+<span class="fc" id="L102">        return new BCryptPasswordEncoder();</span>
+    }
+
+    /**
+     * Defines a bean for the authentication manager,
+     * which is responsible for processing authentication requests.
+     *
+     * @param uds the UserDetailsService used to load user-specific data during authentication
+     * @return an AuthenticationManager instance configured with a DaoAuthenticationProvider
+     */
+    @Bean
+    public AuthenticationManager authenticationManager(UserDetailsService uds) {
+<span class="fc" id="L114">        return new ProviderManager(new org.springframework.security.authentication.dao.DaoAuthenticationProvider() {{</span>
+<span class="fc" id="L115">            setUserDetailsService(uds);</span>
+<span class="fc" id="L116">            setPasswordEncoder(passwordEncoder());</span>
+<span class="fc" id="L117">        }});</span>
+    }
+
+    /**
+     * Defines a bean for CORS configuration, allowing cross-origin requests from specified origins,
+     * with allowed methods, headers, and credentials settings.
+     * @return a CorsConfigurationSource that provides the CORS configuration for the application
+     */
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+<span class="fc" id="L127">        CorsConfiguration configuration = new CorsConfiguration();</span>
+<span class="fc" id="L128">        configuration.setAllowedOrigins(List.of(&quot;http://localhost:5173&quot;, &quot;http://localhost:5174&quot;, &quot;http://localhost:80&quot;, &quot;http://localhost&quot;, &quot;http://127.0.0.1:5173&quot;, &quot;http://127.0.0.1:5174&quot;, &quot;http://127.0.0.1:80&quot;, &quot;http://127.0.0.1&quot;, &quot;https://ticketnest.duckdns.org&quot;));</span>
+<span class="fc" id="L129">        configuration.setAllowedMethods(Arrays.asList(&quot;GET&quot;, &quot;POST&quot;, &quot;PUT&quot;, &quot;DELETE&quot;, &quot;OPTIONS&quot;, &quot;PATCH&quot;));</span>
+<span class="fc" id="L130">        configuration.setAllowedHeaders(Arrays.asList(&quot;*&quot;));</span>
+<span class="fc" id="L131">        configuration.setAllowCredentials(true);</span>
+<span class="fc" id="L132">        configuration.setMaxAge(3600L);</span>
+
+<span class="fc" id="L134">        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();</span>
+<span class="fc" id="L135">        source.registerCorsConfiguration(&quot;/**&quot;, configuration);</span>
+<span class="fc" id="L136">        return source;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

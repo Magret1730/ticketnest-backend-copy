@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>BookingController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">ticketnest-backend</a> &gt; <a href="index.source.html" class="el_package">com.keyin.ticketnestbackend.rest.booking</a> &gt; <span class="el_source">BookingController.java</span></div><h1>BookingController.java</h1><pre class="source lang-java linenums">package com.keyin.ticketnestbackend.rest.booking;
+
+import com.keyin.ticketnestbackend.rest.booking.Booking;
+import com.keyin.ticketnestbackend.rest.booking.BookingService;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+/**
+ * Controller class for handling booking-related HTTP requests.
+ * Provides endpoints for creating, retrieving, and deleting bookings.
+ */
+@RestController
+@RequestMapping(&quot;/api/bookings&quot;)
+<span class="fc" id="L21">public class BookingController {</span>
+
+    /**
+     * Service for managing booking operations
+     */
+    @Autowired
+    private BookingService bookingService;
+
+    /**
+     * Creates a new booking for a user and event with the specified quantity of tickets.
+     * @param userId ID of the user making the booking
+     * @param eventId ID of the event being booked
+     * @param quantity Number of tickets to book (must be positive)
+     * @return ResponseEntity containing the created booking
+     */
+    @PostMapping
+    public ResponseEntity&lt;Booking&gt; createBooking(
+            @RequestParam Long userId,
+            @RequestParam Long eventId,
+            @RequestParam @NotNull @Positive Integer quantity
+    ) {
+<span class="fc" id="L42">        Booking booking = bookingService.createBooking(userId, eventId, quantity);</span>
+<span class="fc" id="L43">        return ResponseEntity.ok(booking);</span>
+    }
+
+    /**
+     * Retrieves a booking by its ID.
+     * @param id ID of the booking to retrieve
+     * @return ResponseEntity containing the found booking
+     */
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Booking&gt; getBookingById(@PathVariable Long id) {
+<span class="fc" id="L53">        return ResponseEntity.ok(bookingService.getBookingById(id));</span>
+    }
+
+    /**
+     * Retrieves all bookings in the system.
+     * @return ResponseEntity containing a list of all bookings
+     */
+    @GetMapping
+    public ResponseEntity&lt;List&lt;Booking&gt;&gt; getAllBookings() {
+<span class="fc" id="L62">        return ResponseEntity.ok(bookingService.getAllBookings());</span>
+    }
+
+    /**
+     * Retrieves all bookings made by a specific user.
+     * @param userId ID of the user whose bookings to retrieve
+     * @return ResponseEntity containing a list of bookings made by the specified user
+     */
+    @GetMapping(&quot;/user/{userId}&quot;)
+    public ResponseEntity&lt;List&lt;Booking&gt;&gt; getBookingsByUser(@PathVariable Long userId) {
+<span class="fc" id="L72">        return ResponseEntity.ok(bookingService.getBookingsByUserId(userId));</span>
+    }
+
+    /**
+     * Deletes a booking by its ID, effectively canceling the booking.
+     * @param id ID of the booking to delete
+     * @return ResponseEntity with no content if deletion is successful
+     */
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; cancelBooking(@PathVariable Long id) {
+<span class="fc" id="L82">        bookingService.deleteBooking(id);</span>
+<span class="fc" id="L83">        return ResponseEntity.noContent().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
